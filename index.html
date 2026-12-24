@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tes Kamera</title>
+</head>
+<body>
+  <h2>Tes Kamera</h2>
+  <button onclick="nyalakanKamera()">Nyalakan Kamera</button>
+  <p id="status"></p>
+  <video id="layar" autoplay playsinline muted style="width:100%"></video>
+
+  <script>
+    async function nyalakanKamera() {
+      const status = document.getElementById('status');
+      try {
+        const aliran = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment' },
+          audio: false
+        });
+        document.getElementById('layar').srcObject = aliran;
+        status.textContent = 'Kamera jalan!';
+      } catch (error) {
+        status.textContent = 'Gagal: ' + error.name;
+      }
+    }
+  </script>
+</body>
+</html>
