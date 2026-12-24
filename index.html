@@ -10,7 +10,10 @@
   <button onclick="nyalakanKamera()">Nyalakan Kamera</button>
   <p id="status"></p>
   <video id="layar" autoplay playsinline muted style="width:100%"></video>
-
+  <h3>Tes Koneksi</h3>
+  <input id="alamat" placeholder="Tempel link /exec" style="width:100%">
+  <button onclick="tesKoneksi()">Tes Koneksi</button>
+  <p id="hasil"></p>
   <script>
     async function nyalakanKamera() {
       const status = document.getElementById('status');
@@ -23,6 +26,18 @@
         status.textContent = 'Kamera jalan!';
       } catch (error) {
         status.textContent = 'Gagal: ' + error.name;
+      }
+    }
+        async function tesKoneksi() {
+      const url = document.getElementById('alamat').value.trim();
+      const hasil = document.getElementById('hasil');
+      hasil.textContent = 'Menghubungi...';
+      try {
+        const respon = await fetch(url + '?aksi=ping');
+        const data = await respon.json();
+        hasil.textContent = data.pesan;
+      } catch (error) {
+        hasil.textContent = 'Gagal: ' + error.message;
       }
     }
   </script>
