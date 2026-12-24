@@ -14,6 +14,10 @@
   <input id="alamat" placeholder="Tempel link /exec" style="width:100%">
   <button onclick="tesKoneksi()">Tes Koneksi</button>
   <p id="hasil"></p>
+    <h3>Tes Kode Akses</h3>
+  <input id="kode" type="password" placeholder="Kode akses">
+  <button onclick="cekKode()">Masuk</button>
+  <p id="hasilKode"></p>
   <script>
     async function nyalakanKamera() {
       const status = document.getElementById('status');
@@ -34,6 +38,21 @@
       hasil.textContent = 'Menghubungi...';
       try {
         const respon = await fetch(url + '?aksi=ping');
+        const data = await respon.json();
+        hasil.textContent = data.pesan;
+      } catch (error) {
+        hasil.textContent = 'Gagal: ' + error.message;
+      }
+    }
+        async function cekKode() {
+      const url = document.getElementById('alamat').value.trim();
+      const hasil = document.getElementById('hasilKode');
+      hasil.textContent = 'Memeriksa...';
+      try {
+        const respon = await fetch(url, {
+          method: 'POST',
+          body: JSON.stringify({ kode: document.getElementById('kode').value })
+        });
         const data = await respon.json();
         hasil.textContent = data.pesan;
       } catch (error) {
