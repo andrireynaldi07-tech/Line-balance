@@ -3,62 +3,2311 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tes Kamera</title>
+  <title>Line Balancing Digital System</title>
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Chart.js & Annotation Plugin -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@2.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+  <!-- XLSX Library -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f4f6f9;
+      color: #333;
+    }
+    .main-header {
+      text-align: center;
+      margin-top: 15px;
+      margin-bottom: 20px;
+    }
+    .main-header h2 {
+      color: #0d6efd;
+      font-weight: 700;
+    }
+    .nav-tabs .nav-link {
+      font-weight: 600;
+      color: #0d6efd;
+    }
+    .nav-tabs .nav-link.active {
+      font-weight: 700;
+      color: #495057;
+      border-bottom: 3px solid #0d6efd;
+    }
+    .card-custom {
+      background: #ffffff;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      padding: 24px;
+      margin-bottom: 30px;
+    }
+
+    .table-dark-header thead th {
+      background-color: #212529 !important;
+      color: #ffffff !important;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.2px;
+      text-align: center;
+      vertical-align: middle;
+      border: 1px solid #373b3e;
+      padding: 6px 4px;
+    }
+
+    .col-ct-va {
+      background-color: #22c55e !important;
+      color: #ffffff !important;
+      font-weight: 600;
+    }
+    .col-ct-nvan {
+      background-color: #eab308 !important;
+      color: #000000 !important;
+      font-weight: 600;
+    }
+    .col-ct-nva {
+      background-color: #ef4444 !important;
+      color: #ffffff !important;
+      font-weight: 600;
+    }
+    .col-ct-mc {
+      background-color: #ce6cd4 !important;
+      color: #ffffff !important;
+      font-weight: 600;
+    }
+
+    .table thead th {
+      background-color: #f8fafc;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.2px;
+      color: #475569;
+      border-bottom: 2px solid #e2e8f0;
+      text-align: center;
+      vertical-align: middle;
+    }
+    .table tbody td {
+      font-size: 0.82rem;
+      vertical-align: middle;
+      text-align: center;
+      padding: 6px 4px;
+    }
+
+    .btn-search {
+      background-color: #0d6efd;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .chart-box {
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 25px;
+      clear: both;
+    }
+    .chart-container {
+      position: relative;
+      width: 100%;
+      height: 320px;
+      margin: 0 auto;
+    }
+
+    .card-metric-id { background-color: #e0f2fe; border: 1px solid #bae6fd; border-radius: 10px; }
+    .card-metric-takt { background-color: #fef9c3; border: 1px solid #fef08a; border-radius: 10px; }
+    .card-metric-mp { background-color: #dcfce7; border: 1px solid #bbf7d0; border-radius: 10px; }
+    .card-metric-pph { background-color: #f3e8ff; border: 1px solid #e9d5ff; border-radius: 10px; }
+    .card-metric-eff { background-color: #fee2e2; border: 1px solid #fecaca; border-radius: 10px; }
+    .card-metric-count { background-color: #e0f2fe; border: 1px solid #bae6fd; border-radius: 10px; }
+    .card-metric-nva { background-color: #fee2e2; border: 1px solid #fecaca; border-radius: 10px; }
+    .card-metric-update { background-color: #dcfce7; border: 1px solid #bbf7d0; border-radius: 10px; }
+
+    /* STOPWATCH STYLING */
+    .stopwatch-display {
+      font-family: monospace;
+      font-size: 2.8rem;
+      font-weight: bold;
+      letter-spacing: 2px;
+      background: #1e293b;
+      color: #38bdf8;
+      padding: 10px;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .mode-toggle-btn {
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+
+    .system-watermark {
+      text-align: center;
+      font-size: 0.72rem;
+      color: #94a3b8;
+      letter-spacing: 0.3px;
+    }
+
+    /* HISTORY ROW CLICKABLE */
+    .history-row-clickable {
+      cursor: pointer;
+    }
+    .history-row-clickable:hover {
+      background-color: #eff6ff !important;
+    }
+    .history-row-active {
+      background-color: #dbeafe !important;
+    }
+
+    /* VIDEO TIME STUDY STYLING */
+    .vd-type-btn {
+      font-weight: 600;
+      font-size: 0.85rem;
+      border-width: 2px;
+      border-style: solid;
+    }
+    .vd-type-btn.recording {
+      animation: vdPulse 1s infinite;
+    }
+    @keyframes vdPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+    .vd-time-display {
+      font-family: monospace;
+      font-weight: bold;
+      font-size: 1.1rem;
+      color: #0d6efd;
+    }
+    .vd-seg-wrap {
+      max-height: 200px;
+      overflow-y: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+    }
+    .vd-seg-wrap table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    #layarMasuk { position: fixed; inset: 0; z-index: 2000; background: #f4f6f9; display: flex; align-items: center; justify-content: center; padding: 20px; overflow: auto; }
+
+    /* Tampilan HP */
+    @media screen and (max-width: 768px) {
+      #appRoot { padding-left: 8px !important; padding-right: 8px !important; }
+      .card-custom { padding: 12px; }
+      #balancingForm .col-4 { width: 100%; }
+      #processTable { min-width: 820px; }
+      .row-cols-5 > * { width: 50%; }
+    }
+
+    @media print {
+      #layarMasuk { display: none !important; }
+      @page { size: A4 portrait; margin: 5mm 6mm; }
+      html, body { width: 100% !important; margin: 0 !important; padding: 0 !important; background-color: #ffffff !important; color: #000000 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      .container, .container-fluid { width: 100% !important; max-width: 100% !important; padding: 0 !important; margin: 0 !important; zoom: 1 !important; }
+      .no-print, .nav-tabs, #history-panel, .btn-action-container, .btn-delete-row, .col-action-header, .btn-timer-row { display: none !important; }
+      .card-custom, .card { border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; width: 100% !important; }
+      .main-header { margin-top: 0 !important; margin-bottom: 6px !important; }
+      .main-header h2 { font-size: 1.3rem !important; }
+      h5 { font-size: 0.95rem !important; }
+      .form-control, .form-select { border: none !important; background: transparent !important; padding: 1px 0 !important; font-weight: 700 !important; color: #000000 !important; font-size: 0.8rem !important; appearance: none !important; }
+      .table-responsive { overflow: visible !important; width: 100% !important; margin-bottom: 8px !important; }
+      table { width: 100% !important; table-layout: fixed !important; }
+      th, td { word-wrap: break-word !important; padding: 2px 2px !important; font-size: 0.72rem !important; }
+      .chart-box { border: 1px solid #ddd !important; margin-bottom: 12px !important; padding: 6px !important; display: block !important; clear: both !important; page-break-after: always !important; }
+      .chart-container { height: 220px !important; width: 100% !important; overflow: hidden !important; }
+      .chart-container canvas { max-height: 220px !important; }
+      .border-top { border-top: 1px solid #ccc !important; margin-top: 6px !important; padding-top: 6px !important; }
+      tr, .card-custom, .chart-box { page-break-inside: avoid !important; }
+      .system-watermark { margin-top: 10px !important; font-size: 0.65rem !important; }
+    }
+  </style>
 </head>
 <body>
-  <h2>Tes Kamera</h2>
-  <button onclick="nyalakanKamera()">Nyalakan Kamera</button>
-  <p id="status"></p>
-  <video id="layar" autoplay playsinline muted style="width:100%"></video>
-  <h3>Tes Koneksi</h3>
-  <input id="alamat" placeholder="Tempel link /exec" style="width:100%">
-  <button onclick="tesKoneksi()">Tes Koneksi</button>
-  <p id="hasil"></p>
-    <h3>Tes Kode Akses</h3>
-  <input id="kode" type="password" placeholder="Kode akses">
-  <button onclick="cekKode()">Masuk</button>
-  <p id="hasilKode"></p>
-  <script>
-    async function nyalakanKamera() {
-      const status = document.getElementById('status');
+
+<!-- LAYAR MASUK -->
+<div id="layarMasuk">
+  <form class="card card-custom w-100 mb-0" style="max-width: 380px;" onsubmit="masuk(event)">
+    <h5 class="fw-bold text-primary mb-3">Line Balancing</h5>
+    <label class="form-label small fw-semibold mb-0" for="masukUrl">Link server (/exec)</label>
+    <input type="url" id="masukUrl" class="form-control mb-2" required>
+    <label class="form-label small fw-semibold mb-0" for="masukKode">Kode akses</label>
+    <input type="password" id="masukKode" class="form-control mb-3" required>
+    <button type="submit" id="btnMasuk" class="btn btn-primary w-100">Masuk</button>
+    <small class="text-danger d-block mt-2" id="masukPesan"></small>
+  </form>
+</div>
+
+<div class="container-fluid px-4 py-3" id="appRoot">
+  <div class="main-header">
+    <h2>Line Balancing Digital System</h2>
+    <p class="text-muted no-print mb-0">Analisis Line Balancing, Yamazumi Chart, & History Lookup</p>
+    <button type="button" class="btn btn-link btn-sm no-print" onclick="keluar()">Keluar</button>
+  </div>
+
+  <ul class="nav nav-tabs mb-3 no-print" id="mainTab" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" id="input-tab" data-bs-toggle="tab" data-bs-target="#input-panel" type="button" role="tab">Analisis Baru</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="history-tab" data-bs-toggle="tab" data-bs-target="#history-panel" type="button" role="tab" onclick="fetchHistoryData()">Pencarian History Data</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="database-tab" data-bs-toggle="tab" data-bs-target="#database-panel" type="button" role="tab" onclick="loadFilterOptions()">Database Time Study</button>
+    </li>
+  </ul>
+
+  <div class="tab-content" id="mainTabContent">
+
+    <!-- PANEL 1: ANALISIS BARU -->
+    <div class="tab-pane fade show active" id="input-panel" role="tabpanel">
+      <div class="card card-custom" id="fullPdfExportArea">
+
+        <div>
+          <h5 class="fw-bold mb-2 text-secondary">Form Input Line Balancing</h5>
+          <form id="balancingForm" onsubmit="handleFormSubmit(event)">
+
+            <div class="row g-2 mb-2">
+              <div class="col-4">
+                <label class="form-label fw-semibold text-muted small mb-0">Nama Pengirim</label>
+                <input type="text" id="namaPengirim" class="form-control" placeholder="Contoh: Hirara" required>
+              </div>
+              <div class="col-4">
+                <label class="form-label fw-semibold text-muted small mb-0">Line / Area</label>
+                <input type="text" id="lineArea" class="form-control" placeholder="Contoh: E2 PC sewing" required>
+              </div>
+              <div class="col-4">
+                <label class="form-label fw-semibold text-muted small mb-0">Gedung</label>
+                <select id="gedung" class="form-select" required>
+                  <option value="" selected disabled>-- Pilih Gedung --</option>
+                  <option value="Gedung A">Gedung A</option>
+                  <option value="Gedung B">Gedung B</option>
+                  <option value="Gedung C">Gedung C</option>
+                  <option value="Gedung D">Gedung D</option>
+                  <option value="Gedung E">Gedung E</option>
+                  <option value="Gedung F">Gedung F</option>
+                  <option value="Gedung G">Gedung G</option>
+                  <option value="Gedung H">Gedung H</option>
+                  <option value="Gedung I">Gedung I</option>
+                  <option value="Gedung J">Gedung J</option>
+                  <option value="Gedung K">Gedung K</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row g-2 mb-3">
+              <div class="col-4">
+                <label class="form-label fw-semibold text-muted small mb-0">Model / Artikel</label>
+                <select id="modelArtikel" class="form-select" required>
+                  <option value="" selected disabled>-- Pilih Model / Artikel --</option>
+                </select>
+              </div>
+              <div class="col-4">
+                <label class="form-label fw-semibold text-muted small mb-0">Tanggal Pengambilan Data</label>
+                <input type="date" id="tglPengambilan" class="form-control" required>
+              </div>
+              <div class="col-4">
+                <label class="form-label fw-semibold text-muted small mb-0">Target Per Jam Line (Pairs)</label>
+                <input type="number" step="any" id="targetJam" class="form-control" placeholder="Contoh: 100" required>
+              </div>
+            </div>
+
+            <h6 class="fw-bold text-secondary mb-2">Detail Proses Kerja Input</h6>
+            <div class="table-responsive mb-2">
+              <table class="table table-bordered align-middle mb-0" id="processTable">
+                <thead>
+                  <tr>
+                    <th style="width: 5%;">NO</th>
+                    <th style="width: 22%;">NAMA PROSES</th>
+                    <th style="width: 13%;">CT VA (DETIK)</th>
+                    <th style="width: 13%;">CT NVAN (DETIK)</th>
+                    <th style="width: 13%;">CT NVA (DETIK)</th>
+                    <th style="width: 12%;">CT MESIN (DETIK)</th>
+                    <th style="width: 22%;" class="col-action-header">AKSI</th>
+                  </tr>
+                </thead>
+                <tbody id="processTableBody">
+                  <tr>
+                    <td class="text-center row-number">1</td>
+                    <td><input type="text" class="form-control process-name" placeholder="Nama proses" required></td>
+                    <td><input type="number" step="any" class="form-control ct-va" placeholder="0"></td>
+                    <td><input type="number" step="any" class="form-control ct-nvan" placeholder="0"></td>
+                    <td><input type="number" step="any" class="form-control ct-nva" placeholder="0"></td>
+                    <td><input type="number" step="any" class="form-control ct-mesin" placeholder="0"></td>
+                    <td class="text-center">
+                      <div class="btn-group btn-group-sm">
+                        <button type="button" class="btn btn-outline-primary btn-timer-row" onclick="openStopwatchModal(this)" title="Time Study Timer">⏱️ Time Study</button>
+                        <button type="button" class="btn btn-outline-secondary btn-timer-row" onclick="openVideoModal(this)" title="Time Study dari Video">🎥 Video</button>
+                        <button type="button" class="btn btn-outline-danger btn-delete-row" onclick="removeProcessRow(this)">Hapus</button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="d-flex justify-content-between mb-3 btn-action-container">
+              <button type="button" class="btn btn-outline-primary btn-sm" onclick="addProcessRow()">+ Tambah Proses</button>
+              <button type="submit" id="btnSubmit" class="btn btn-primary px-4">Proses & Simpan Data</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- DASHBOARD HASIL ANALISIS -->
+        <div id="resultContainer" class="mt-3 pt-2 border-top" style="display: none;">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="fw-bold text-primary mb-0">Hasil Analisis & Yamazumi Chart</h5>
+            <div class="btn-group no-print">
+              <button class="btn btn-outline-success btn-sm fw-semibold" onclick="exportToExcel()">📊 Export Excel (.xlsx)</button>
+              <button class="btn btn-danger btn-sm fw-semibold" onclick="exportToPDF()">📄 Export PDF (.pdf)</button>
+            </div>
+          </div>
+
+          <div class="row g-2 mb-3 row-cols-5">
+            <div class="col">
+              <div class="p-2 card-metric-id text-center">
+                <small class="text-primary d-block fw-bold" style="font-size: 0.75rem;">ID Balancing</small>
+                <span class="fw-bold text-primary" style="font-size: 0.85rem;" id="resId">-</span>
+              </div>
+            </div>
+            <div class="col">
+              <div class="p-2 card-metric-takt text-center">
+                <small class="text-warning-emphasis d-block fw-bold" style="font-size: 0.75rem;">Takt Time</small>
+                <span class="fw-bold text-dark fs-6" id="resTaktTime">0 s</span>
+              </div>
+            </div>
+            <div class="col">
+              <div class="p-2 card-metric-mp text-center">
+                <small class="text-success d-block fw-bold" style="font-size: 0.75rem;">Ideal Manpower (MP)</small>
+                <span class="fw-bold text-success fs-6" id="resMPIdeal">0</span>
+              </div>
+            </div>
+            <div class="col">
+              <div class="p-2 card-metric-pph text-center">
+                <small class="d-block fw-bold" style="color: #6b21a8; font-size: 0.75rem;">PPH</small>
+                <span class="fw-bold text-dark fs-6" id="resPPH">0</span>
+              </div>
+            </div>
+            <div class="col">
+              <div class="p-2 card-metric-eff text-center">
+                <small class="d-block fw-bold" style="color: #b91c1c; font-size: 0.75rem;">Line Efficiency</small>
+                <span class="fw-bold text-dark fs-6" id="resEfisiensi">0%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-box">
+            <h6 class="fw-bold text-secondary mb-2" style="font-size: 0.85rem;">Yamazumi Chart (Cycle Time vs Takt Time)</h6>
+            <div class="chart-container">
+              <canvas id="yamazumiCanvas"></canvas>
+            </div>
+          </div>
+
+          <div class="mt-3">
+            <h6 class="fw-bold text-secondary mb-2" style="font-size: 0.85rem;">Rincian Analisis Per Proses</h6>
+            <div class="table-responsive">
+              <table class="table table-bordered table-striped align-middle table-dark-header mb-0" id="resultAnalysisTable">
+                <thead>
+                  <tr>
+                    <th style="width: 4%;">NO</th>
+                    <th style="width: 18%;">NAMA PROSES</th>
+                    <th style="width: 9%;" class="col-ct-va">CT VA (S)</th>
+                    <th style="width: 9%;" class="col-ct-nvan">CT NVAN (S)</th>
+                    <th style="width: 9%;" class="col-ct-nva">CT NVA (S)</th>
+                    <th style="width: 11%;">TOTAL CT MANPOWER +15%</th>
+                    <th style="width: 9%;" class="col-ct-mc">CT MESIN +15%</th>
+                    <th style="width: 9%;">OUT/JAM MP</th>
+                    <th style="width: 9%;">OUT/JAM MC</th>
+                    <th style="width: 6.5%;">IDEAL MP</th>
+                    <th style="width: 6.5%;">IDEAL MC</th>
+                  </tr>
+                </thead>
+                <tbody id="analysisDetailTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="system-watermark mt-4 pt-2 border-top">
+          Created by Andri Reynaldi_CI-IE Dept 2026
+        </div>
+
+      </div>
+    </div>
+
+    <!-- PANEL 2: HISTORY -->
+    <div class="tab-pane fade no-print" id="history-panel" role="tabpanel">
+      <div class="card card-custom">
+        <h5 class="fw-bold mb-3 text-secondary">Pencarian Riwayat Analysis Line Balancing</h5>
+        <div class="row g-2 mb-4">
+          <div class="col-md-10">
+            <input type="text" id="historySearchInput" class="form-control" placeholder="Cari berdasarkan Gedung, Line, Artikel, ID, atau Pengirim..." onkeyup="handleHistoryKeyPress(event)">
+          </div>
+          <div class="col-md-2">
+            <button class="btn btn-search w-100" onclick="fetchHistoryData()">🔍 Cari Data</button>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover table-striped align-middle">
+            <thead>
+              <tr>
+                <th>ID Balancing</th>
+                <th>Tanggal & Waktu</th>
+                <th>Pengirim</th>
+                <th>Line / Area</th>
+                <th>Gedung</th>
+                <th>Artikel</th>
+                <th>Target (Prs)</th>
+                <th>Takt Time</th>
+                <th>Ideal MP</th>
+                <th>PPH</th>
+                <th>Efisiensi (%)</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody">
+              <tr><td colspan="11" class="text-center text-muted py-4">Klik 'Cari Data' untuk menampilkan riwayat.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- PANEL DETAIL HISTORY (muncul di bawah saat baris diklik) -->
+        <div id="historyDetailContainer" class="mt-4 pt-3 border-top" style="display: none;">
+
+          <div id="historyDetailLoading" class="text-center text-muted py-3" style="display:none;">
+            Mengambil detail data...
+          </div>
+
+          <div id="historyDetailContent" style="display:none;">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h5 class="fw-bold text-primary mb-0">Detail Hasil Analisis <span id="histDetailIdLabel" class="text-muted fs-6"></span></h5>
+              <button type="button" class="btn btn-outline-secondary btn-sm" onclick="closeHistoryDetail()">✕ Tutup Detail</button>
+            </div>
+
+            <div class="row g-2 mb-3 row-cols-5">
+              <div class="col">
+                <div class="p-2 card-metric-id text-center">
+                  <small class="text-primary d-block fw-bold" style="font-size: 0.75rem;">ID Balancing</small>
+                  <span class="fw-bold text-primary" style="font-size: 0.85rem;" id="resIdHist">-</span>
+                </div>
+              </div>
+              <div class="col">
+                <div class="p-2 card-metric-takt text-center">
+                  <small class="text-warning-emphasis d-block fw-bold" style="font-size: 0.75rem;">Takt Time</small>
+                  <span class="fw-bold text-dark fs-6" id="resTaktTimeHist">0 s</span>
+                </div>
+              </div>
+              <div class="col">
+                <div class="p-2 card-metric-mp text-center">
+                  <small class="text-success d-block fw-bold" style="font-size: 0.75rem;">Ideal Manpower (MP)</small>
+                  <span class="fw-bold text-success fs-6" id="resMPIdealHist">0</span>
+                </div>
+              </div>
+              <div class="col">
+                <div class="p-2 card-metric-pph text-center">
+                  <small class="d-block fw-bold" style="color: #6b21a8; font-size: 0.75rem;">PPH</small>
+                  <span class="fw-bold text-dark fs-6" id="resPPHHist">0</span>
+                </div>
+              </div>
+              <div class="col">
+                <div class="p-2 card-metric-eff text-center">
+                  <small class="d-block fw-bold" style="color: #b91c1c; font-size: 0.75rem;">Line Efficiency</small>
+                  <span class="fw-bold text-dark fs-6" id="resEfisiensiHist">0%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="chart-box">
+              <h6 class="fw-bold text-secondary mb-2" style="font-size: 0.85rem;">Yamazumi Chart (Cycle Time vs Takt Time)</h6>
+              <div class="chart-container">
+                <canvas id="yamazumiCanvasHist"></canvas>
+              </div>
+            </div>
+
+            <div class="mt-3">
+              <h6 class="fw-bold text-secondary mb-2" style="font-size: 0.85rem;">Rincian Analisis Per Proses</h6>
+              <div class="table-responsive">
+                <table class="table table-bordered table-striped align-middle table-dark-header mb-0">
+                  <thead>
+                    <tr>
+                      <th style="width: 4%;">NO</th>
+                      <th style="width: 18%;">NAMA PROSES</th>
+                      <th style="width: 9%;" class="col-ct-va">CT VA (S)</th>
+                      <th style="width: 9%;" class="col-ct-nvan">CT NVAN (S)</th>
+                      <th style="width: 9%;" class="col-ct-nva">CT NVA (S)</th>
+                      <th style="width: 11%;">TOTAL CT MANPOWER +15%</th>
+                      <th style="width: 9%;" class="col-ct-mc">CT MESIN +15%</th>
+                      <th style="width: 9%;">OUT/JAM MP</th>
+                      <th style="width: 9%;">OUT/JAM MC</th>
+                      <th style="width: 6.5%;">IDEAL MP</th>
+                      <th style="width: 6.5%;">IDEAL MC</th>
+                    </tr>
+                  </thead>
+                  <tbody id="analysisDetailTableBodyHist"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <!-- END PANEL DETAIL HISTORY -->
+
+      </div>
+    </div>
+
+    <!-- PANEL 3: DATABASE TIME STUDY -->
+    <div class="tab-pane fade" id="database-panel" role="tabpanel">
+      <div class="card card-custom" id="databasePdfExportArea">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0 text-secondary">Database Time Study</h5>
+          <button class="btn btn-danger btn-sm fw-semibold no-print" onclick="exportDatabaseToPDF()">📄 Export PDF (.pdf)</button>
+        </div>
+
+        <div class="row g-2 mb-3 no-print align-items-end">
+          <div class="col-md-3">
+            <label class="form-label fw-semibold text-muted small mb-0">Model / Artikel</label>
+            <select id="dtModelArtikel" class="form-select">
+              <option value="">Semua Model/Artikel</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold text-muted small mb-0">Nama Proses</label>
+            <select id="dtNamaProses" class="form-select">
+              <option value="">Semua Nama Proses</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold text-muted small mb-0">Tanggal</label>
+            <input type="date" id="dtTanggal" class="form-control">
+          </div>
+          <div class="col-md-3">
+            <button class="btn btn-search w-100" onclick="fetchTimeStudyDatabase()">🔍 Cari Data</button>
+          </div>
+        </div>
+
+        <div class="row g-2 mb-3 row-cols-3">
+          <div class="col">
+            <div class="p-2 card-metric-count text-center">
+              <small class="text-primary d-block fw-bold" style="font-size: 0.75rem;">Total Proses Ditemukan</small>
+              <span class="fw-bold text-primary fs-6" id="dtTotalProses">0</span>
+            </div>
+          </div>
+          <div class="col">
+            <div class="p-2 card-metric-nva text-center">
+              <small class="d-block fw-bold" style="color: #b91c1c; font-size: 0.75rem;">Rata-rata CT NVA</small>
+              <span class="fw-bold text-dark fs-6" id="dtRataNva">0.00 s</span>
+            </div>
+          </div>
+          <div class="col">
+            <div class="p-2 card-metric-update text-center">
+              <small class="text-success d-block fw-bold" style="font-size: 0.75rem;">Tanggal Terbaru (hasil pencarian)</small>
+              <span class="fw-bold text-success fs-6" id="dtTerbaru">-</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-box">
+          <h6 class="fw-bold text-secondary mb-2" style="font-size: 0.85rem;">Tren Total CT Manpower (dari hasil pencarian, diurutkan per tanggal)</h6>
+          <div class="chart-container" style="height: 260px;">
+            <canvas id="dtTrendChart"></canvas>
+          </div>
+        </div>
+
+        <div class="mt-3">
+          <h6 class="fw-bold text-secondary mb-2" style="font-size: 0.85rem;">Riwayat Data Per Proses</h6>
+          <div class="table-responsive">
+            <table class="table table-bordered table-striped align-middle table-dark-header mb-0">
+              <thead>
+                <tr>
+                  <th style="width: 3%;">NO</th>
+                  <th style="width: 8%;">TANGGAL</th>
+                  <th style="width: 9%;">LINE/AREA</th>
+                  <th style="width: 9%;">MODEL/ARTIKEL</th>
+                  <th style="width: 14%;">NAMA PROSES</th>
+                  <th style="width: 7%;" class="col-ct-va">CT VA (S)</th>
+                  <th style="width: 7%;" class="col-ct-nvan">CT NVAN (S)</th>
+                  <th style="width: 7%;" class="col-ct-nva">CT NVA (S)</th>
+                  <th style="width: 9%;">TOTAL CT MP</th>
+                  <th style="width: 7%;" class="col-ct-mc">CT MESIN</th>
+                  <th style="width: 6%;">IDEAL MP</th>
+                  <th style="width: 6%;">IDEAL MC</th>
+                  <th style="width: 8%;">PENGIRIM</th>
+                </tr>
+              </thead>
+              <tbody id="databaseTableBody">
+                <tr><td colspan="13" class="text-center text-muted py-4">Pilih filter (opsional), lalu klik 'Cari Data' untuk menampilkan data.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="system-watermark mt-4 pt-2 border-top no-print">
+          Created by Andri Reynaldi_CI-IE Dept 2026
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL VIDEO TIME STUDY -->
+<div class="modal fade no-print" id="videoModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header bg-dark text-white py-2">
+        <h5 class="modal-title fs-6">🎥 Video Time Study - <span id="vdProcessTitle" class="text-info">Proses</span></h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3">
+
+          <!-- KIRI: REKAM / VIDEO + PENANDA -->
+          <div class="col-lg-7">
+
+            <div class="btn-group btn-group-sm w-100 mb-2" role="group">
+              <button type="button" class="btn btn-danger" id="vdModeRec" onclick="vdSetMode('rec')">🔴 Rekam Langsung</button>
+              <button type="button" class="btn btn-outline-secondary" id="vdModeFile" onclick="vdSetMode('file')">📂 Dari File / Review</button>
+            </div>
+
+            <!-- Input tersembunyi: membuka kamera bawaan HP (jalan di iPhone/Android) -->
+            <input type="file" id="vdCaptureInput" accept="video/*" capture="environment" style="display:none;" onchange="loadCapturedVideo(event)">
+
+            <!-- PANEL REKAM LANGSUNG -->
+            <div id="vdLivePanel">
+              <div style="position:relative; background:#000; border-radius:8px;">
+                <video id="vdLive" autoplay muted playsinline style="width:100%; max-height:42vh; border-radius:8px; display:none;"></video>
+                <div id="vdLivePlaceholder" class="text-center text-white-50 small px-3 py-5">Kamera belum aktif.</div>
+                <span id="vdRecBadge" class="badge bg-danger" style="position:absolute; top:8px; left:8px; display:none;">● REC <span id="vdRecTimer">0.00</span> s</span>
+              </div>
+              <div class="d-flex gap-1 mt-2 flex-wrap align-items-center">
+                <select id="vdFacing" class="form-select form-select-sm w-auto">
+                  <option value="environment">Kamera belakang</option>
+                  <option value="user">Kamera depan</option>
+                </select>
+                <button type="button" class="btn btn-outline-dark btn-sm" id="vdBtnCam" onclick="vdStartCamera()">📷 Aktifkan Kamera</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="vdBtnNoVideo" onclick="vdUseTimerOnly()">⏱️ Tanpa video</button>
+                <button type="button" class="btn btn-primary btn-sm" id="vdBtnNative" onclick="vdOpenNativeCamera()">📹 Rekam pakai kamera HP</button>
+                <button type="button" class="btn btn-danger btn-sm fw-bold ms-auto" id="vdBtnRecStart" onclick="vdStartRecording()" disabled>⏺ Mulai Rekam</button>
+                <button type="button" class="btn btn-dark btn-sm fw-bold" id="vdBtnRecStop" onclick="vdStopRecording()" disabled>⏹ Selesai Rekam</button>
+              </div>
+              <small class="text-muted d-block mt-1" id="vdLiveMsg"></small>
+            </div>
+
+            <!-- PANEL FILE / REVIEW -->
+            <div id="vdFilePanel" style="display:none;">
+              <button type="button" class="btn btn-primary btn-sm mb-2" onclick="vdOpenNativeCamera()">📹 Rekam pakai kamera HP</button>
+              <input type="file" id="vdFileInput" accept="video/*" class="form-control form-control-sm mb-1" onchange="loadVideoFile(event)">
+              <small class="text-muted d-block mb-2" id="vdFileLabel">Belum ada video dipilih.</small>
+
+              <video id="vdPlayer" controls playsinline style="width:100%; max-height:42vh; background:#000; border-radius:8px;"></video>
+
+              <div class="d-flex align-items-center gap-1 mt-2 flex-wrap">
+                <button type="button" class="btn btn-outline-dark btn-sm" onclick="seekVideoBy(-1)">⏪ 1 s</button>
+                <button type="button" class="btn btn-outline-dark btn-sm" onclick="stepVideo(-1)">◀ 1 frame</button>
+                <button type="button" class="btn btn-outline-dark btn-sm" onclick="stepVideo(1)">1 frame ▶</button>
+                <button type="button" class="btn btn-outline-dark btn-sm" onclick="seekVideoBy(1)">1 s ⏩</button>
+                <select class="form-select form-select-sm w-auto" onchange="setVideoSpeed(this.value)" title="Kecepatan putar">
+                  <option value="0.25">0.25x</option>
+                  <option value="0.5">0.5x</option>
+                  <option value="1" selected>1x</option>
+                  <option value="2">2x</option>
+                </select>
+                <select class="form-select form-select-sm w-auto" onchange="setVideoFps(this.value)" title="FPS rekaman (untuk langkah per frame)">
+                  <option value="30" selected>30 fps</option>
+                  <option value="60">60 fps</option>
+                  <option value="24">24 fps</option>
+                </select>
+                <span class="ms-auto small text-muted">Posisi: <span class="vd-time-display" id="vdTimeLabel">0.00</span> s</span>
+              </div>
+              <div class="d-flex align-items-center gap-2 mt-2">
+                <button type="button" class="btn btn-outline-success btn-sm" id="vdBtnSave" onclick="vdDownloadVideo()" style="display:none;">💾 Simpan video ke perangkat</button>
+                <small class="text-muted">Segmen dari rekam langsung sudah tersimpan. Kalau ada yang meleset, hapus (✕) lalu tandai ulang dari video ini.</small>
+              </div>
+            </div>
+
+            <!-- PENANDA (dipakai saat rekam langsung maupun review file) -->
+            <div class="mt-3 pt-2 border-top">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="fw-semibold small text-secondary">Siklus ke-</span>
+                <div class="btn-group btn-group-sm">
+                  <button type="button" class="btn btn-outline-secondary" onclick="changeCycle(-1)">−</button>
+                  <button type="button" class="btn btn-light fw-bold" style="min-width:42px;" id="vdCycleLabel" disabled>1</button>
+                  <button type="button" class="btn btn-outline-secondary" onclick="changeCycle(1)">+</button>
+                </div>
+              </div>
+
+              <small class="text-muted d-block mb-1">Klik sekali untuk MULAI, klik lagi untuk SELESAI. Operator dan mesin boleh jalan bersamaan.</small>
+              <div class="d-grid gap-2 mb-2" style="grid-template-columns: 1fr 1fr;">
+                <button type="button" class="btn vd-type-btn py-2" id="vdBtn_va" onclick="toggleSegment('va')">VA</button>
+                <button type="button" class="btn vd-type-btn py-2" id="vdBtn_nvan" onclick="toggleSegment('nvan')">NVAN</button>
+                <button type="button" class="btn vd-type-btn py-2" id="vdBtn_nva" onclick="toggleSegment('nva')">NVA</button>
+                <button type="button" class="btn vd-type-btn py-2" id="vdBtn_mc" onclick="toggleSegment('mc')">MESIN</button>
+              </div>
+              <div class="d-flex gap-1">
+                <button type="button" class="btn btn-outline-warning btn-sm" onclick="cancelPendingSegments()">Batalkan penanda berjalan</button>
+                <button type="button" class="btn btn-outline-danger btn-sm ms-auto" onclick="resetVideoSegments()">Reset semua</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- KANAN: SEGMEN & HASIL -->
+          <div class="col-lg-5">
+
+            <h6 class="fw-bold text-secondary mb-1" style="font-size: 0.8rem;">Daftar Segmen</h6>
+            <div class="vd-seg-wrap mb-2">
+              <table class="table table-sm table-striped mb-0">
+                <thead>
+                  <tr>
+                    <th>Siklus</th>
+                    <th>Jenis</th>
+                    <th>Mulai</th>
+                    <th>Selesai</th>
+                    <th>Durasi (s)</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="vdSegBody">
+                  <tr><td colspan="6" class="text-muted py-3">Belum ada segmen.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h6 class="fw-bold text-secondary mb-1" style="font-size: 0.8rem;">Hasil (rata-rata per siklus)</h6>
+            <table class="table table-sm table-bordered mb-0">
+              <thead>
+                <tr>
+                  <th>Jenis</th>
+                  <th>Rata-rata (s)</th>
+                  <th>Jumlah siklus</th>
+                </tr>
+              </thead>
+              <tbody id="vdSummaryBody"></tbody>
+            </table>
+          </div>
+
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+        <button type="button" class="btn btn-primary btn-sm fw-bold" onclick="applyVideoToRow()">Masukkan ke Tabel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL STOPWATCH DUAL MODE -->
+<div class="modal fade no-print" id="stopwatchModal" tabindex="-1" aria-labelledby="stopwatchModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-dark text-white py-2">
+        <h5 class="modal-title fs-6" id="stopwatchModalLabel">⏱️ Stopwatch Time Study - <span id="swProcessTitle" class="text-info">Proses</span></h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+
+        <div class="d-flex justify-content-center mb-3">
+          <div class="btn-group w-100" role="group">
+            <button type="button" class="btn btn-primary mode-toggle-btn active" id="btnModeOp" onclick="switchTimerMode('op')">👤 Ukur Operator (MP)</button>
+            <button type="button" class="btn btn-outline-secondary mode-toggle-btn" id="btnModeMc" onclick="switchTimerMode('mc')">⚙️ Ukur Mesin (MC)</button>
+          </div>
+        </div>
+
+        <div class="mb-2 text-center" id="elementSelectorContainer">
+          <small class="text-muted d-block mb-1">Elemen yang Sedang Diukur:</small>
+          <div class="btn-group" role="group">
+            <button type="button" class="btn btn-sm btn-success" id="btnElemVa" onclick="selectElement('va')">CT VA</button>
+            <button type="button" class="btn btn-sm btn-outline-warning" id="btnElemNvan" onclick="selectElement('nvan')">CT NVAN</button>
+            <button type="button" class="btn btn-sm btn-outline-danger" id="btnElemNva" onclick="selectElement('nva')">CT NVA</button>
+          </div>
+        </div>
+
+        <div class="stopwatch-display mb-3" id="swDisplay">00:00.00</div>
+
+        <div class="d-flex justify-content-center gap-2 mb-3 flex-wrap">
+          <button type="button" class="btn btn-success fw-bold px-3" id="swBtnStart" onclick="startStopwatch()">START</button>
+          <button type="button" class="btn btn-info fw-bold px-3 text-white" id="swBtnPause" onclick="pauseResumeStopwatch()" disabled>JEDA</button>
+          <button type="button" class="btn btn-warning fw-bold px-3" id="swBtnLap" onclick="recordLapTime()" disabled>LAP / SPLIT</button>
+          <button type="button" class="btn btn-danger fw-bold px-3" id="swBtnStop" onclick="stopStopwatch()" disabled>STOP</button>
+          <button type="button" class="btn btn-secondary fw-bold" onclick="resetStopwatch()">RESET</button>
+        </div>
+
+        <!-- INPUT RESULTS CONTAINER -->
+        <div class="card bg-light p-2 mb-2">
+          <small class="fw-bold text-muted mb-1 d-block">Hasil Catatan Element Waktu (Detik):</small>
+
+          <div class="row g-2">
+            <div class="col-3">
+              <label class="small fw-semibold text-success">CT VA (s)</label>
+              <input type="number" step="any" id="swValVa" class="form-control form-control-sm border-success" placeholder="0.00">
+            </div>
+            <div class="col-3">
+              <label class="small fw-semibold text-warning-emphasis">CT NVAN (s)</label>
+              <input type="number" step="any" id="swValNvan" class="form-control form-control-sm border-warning" placeholder="0.00">
+            </div>
+            <div class="col-3">
+              <label class="small fw-semibold text-danger">CT NVA (s)</label>
+              <input type="number" step="any" id="swValNva" class="form-control form-control-sm border-danger" placeholder="0.00">
+            </div>
+            <div class="col-3">
+              <label class="small fw-semibold" style="color: #ce6cd4;">CT MC (s)</label>
+              <input type="number" step="any" id="swValMc" class="form-control form-control-sm" style="border-color: #ce6cd4;" placeholder="0.00">
+            </div>
+          </div>
+        </div>
+
+        <small class="text-muted d-block" id="swHelpText" style="font-size: 0.75rem;">
+          *Tips: Pilih elemen (VA/NVAN/NVA) di atas, lalu START → JEDA (kalau perlu berhenti sebentar) → STOP untuk merekam durasi ke elemen itu. Elemen berikutnya otomatis terpilih. Atau pakai LAP/SPLIT untuk merekam VA, NVAN, NVA berurutan tanpa berhenti.
+        </small>
+
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+        <button type="button" class="btn btn-primary btn-sm fw-bold" onclick="applyStopwatchToRow()">Masukkan ke Tabel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  /* ===== KONEKSI KE APPS SCRIPT ===== */
+  var SERVER = { url: '', kode: '' };
+
+  // Satu pintu untuk semua permintaan ke server
+  async function api(aksi, data) {
+    var respon = await fetch(SERVER.url, {
+      method: 'POST',
+      body: JSON.stringify({ kode: SERVER.kode, aksi: aksi, data: data })
+    });
+    var balasan = await respon.json();
+    if (!balasan.ok) {
+      if (balasan.kodeSalah) tampilkanMasuk(balasan.pesan);
+      throw balasan.pesan;
+    }
+    return balasan.hasil;
+  }
+
+  // Pengganti google.script.run, supaya kode lama di bawah tetap jalan tanpa diubah
+  var google = { script: { get run() {
+    var sukses = function() {};
+    var gagal = function(err) { alert(err); };
+    var p = {
+      withSuccessHandler: function(f) { sukses = f; return p; },
+      withFailureHandler: function(f) { gagal = f; return p; }
+    };
+    ['processAndSaveData', 'getHistoryData', 'getDetailById', 'getTimeStudyDatabase', 'getFilterOptions'].forEach(function(nama) {
+      p[nama] = function(data) { api(nama, data).then(sukses, gagal); };
+    });
+    return p;
+  } } };
+
+  // Teks dari database ditampilkan sebagai teks biasa, bukan sebagai kode HTML
+  function aman(teks) {
+    return String(teks).replace(/[&<>"']/g, function(c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function tampilkanMasuk(pesan) {
+    document.getElementById('layarMasuk').style.display = 'flex';
+    document.getElementById('masukPesan').innerText = pesan || '';
+  }
+
+  async function masuk(e) {
+    if (e) e.preventDefault();
+    var tombol = document.getElementById('btnMasuk');
+    var pesan = document.getElementById('masukPesan');
+    SERVER.url = document.getElementById('masukUrl').value.trim();
+    SERVER.kode = document.getElementById('masukKode').value;
+    tombol.disabled = true;
+    pesan.innerText = 'Menghubungi server...';
+    try {
+      var daftar = await api('getDaftarModel');
+      var pilih = document.getElementById('modelArtikel');
+      pilih.length = 1; // sisakan "-- Pilih Model / Artikel --"
+      daftar.forEach(function(m) { pilih.add(new Option(m, m)); });
       try {
-        const aliran = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'environment' },
-          audio: false
+        localStorage.setItem('lb_url', SERVER.url);
+        localStorage.setItem('lb_kode', SERVER.kode);
+      } catch (x) {}
+      pesan.innerText = '';
+      document.getElementById('layarMasuk').style.display = 'none';
+    } catch (err) {
+      pesan.innerText = 'Gagal masuk: ' + (err.message || err);
+    }
+    tombol.disabled = false;
+  }
+
+  function keluar() {
+    try { localStorage.removeItem('lb_kode'); } catch (x) {}
+    location.reload();
+  }
+
+  // Kalau pernah masuk di HP ini, langsung masuk otomatis
+  document.addEventListener('DOMContentLoaded', function() {
+    try {
+      document.getElementById('masukUrl').value = localStorage.getItem('lb_url') || '';
+      document.getElementById('masukKode').value = localStorage.getItem('lb_kode') || '';
+    } catch (x) {}
+    if (document.getElementById('masukUrl').value && document.getElementById('masukKode').value) masuk();
+  });
+
+  var yamazumiChartInstance = null;
+  var yamazumiChartInstanceHist = null;
+  var currentAnalysisData = null;
+  var activeHistoryId = null;
+  var dtTrendChartInstance = null;
+  var currentDatabaseResults = null;
+// Skala otomatis mengikuti lebar layar
+var SCALE_BASE = 1440; // makin kecil angkanya, tampilan makin besar
+function applyScale() {
+  var z = Math.max(1, Math.min(1.8, window.innerWidth / SCALE_BASE));
+  document.getElementById('appRoot').style.zoom = z;
+}
+window.addEventListener('resize', applyScale);
+window.addEventListener('beforeprint', function() { document.getElementById('appRoot').style.zoom = 1; });
+window.addEventListener('afterprint', applyScale);
+applyScale();
+
+  // Stopwatch Variables
+  var swStartTime = 0;
+  var swElapsedTime = 0;
+  var swTimerInterval = null;
+  var swIsRunning = false;
+  var swIsPaused = false;
+  var activeRowTarget = null;
+  var currentElement = 'va'; // 'va' | 'nvan' | 'nva' — elemen yang lagi diukur di mode Operator
+  var currentTimerMode = 'op';
+  var lastSplitTime = 0;
+
+  document.addEventListener("DOMContentLoaded", function() {
+    var today = new Date().toISOString().split('T')[0];
+    document.getElementById('tglPengambilan').value = today;
+  });
+
+  // Pastikan Yamazumi chart resize dulu sebelum export PDF, biar canvas tidak menimpa tabel di bawahnya
+  window.addEventListener('beforeprint', function() {
+    if (yamazumiChartInstance) {
+      yamazumiChartInstance.resize();
+    }
+    if (dtTrendChartInstance) {
+      dtTrendChartInstance.resize();
+    }
+  });
+
+  function addProcessRow() {
+    var tbody = document.getElementById('processTableBody');
+    var rowCount = tbody.rows.length + 1;
+    var tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="text-center row-number">${rowCount}</td>
+      <td><input type="text" class="form-control process-name" placeholder="Nama proses" required></td>
+      <td><input type="number" step="any" class="form-control ct-va" placeholder="0"></td>
+      <td><input type="number" step="any" class="form-control ct-nvan" placeholder="0"></td>
+      <td><input type="number" step="any" class="form-control ct-nva" placeholder="0"></td>
+      <td><input type="number" step="any" class="form-control ct-mesin" placeholder="0"></td>
+      <td class="text-center">
+        <div class="btn-group btn-group-sm">
+          <button type="button" class="btn btn-outline-primary btn-timer-row" onclick="openStopwatchModal(this)" title="Time Study Timer">⏱️ Time Study</button>
+          <button type="button" class="btn btn-outline-secondary btn-timer-row" onclick="openVideoModal(this)" title="Time Study dari Video">🎥 Video</button>
+          <button type="button" class="btn btn-outline-danger btn-delete-row" onclick="removeProcessRow(this)">Hapus</button>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+    updateRowNumbers();
+  }
+
+  function removeProcessRow(btn) {
+    var tbody = document.getElementById('processTableBody');
+    if (tbody.rows.length > 1) {
+      var tr = btn.closest('tr');
+      // Bebaskan memori video milik baris ini (kalau ada)
+      if (tr._vdState && tr._vdState.url) {
+        URL.revokeObjectURL(tr._vdState.url);
+      }
+      tr.remove();
+      updateRowNumbers();
+    } else {
+      alert('Minimal harus ada 1 proses kerja!');
+    }
+  }
+
+  function updateRowNumbers() {
+    var rows = document.querySelectorAll('#processTableBody tr');
+    rows.forEach(function(row, index) {
+      row.querySelector('.row-number').textContent = index + 1;
+    });
+  }
+
+  /* --- LOGIKA STOPWATCH TIME STUDY --- */
+  function openStopwatchModal(btn) {
+    activeRowTarget = btn.closest('tr');
+    var procName = activeRowTarget.querySelector('.process-name').value || 'Proses Tanpa Nama';
+    document.getElementById('swProcessTitle').innerText = procName;
+
+    switchTimerMode('op');
+    resetStopwatch();
+
+    document.getElementById('swValVa').value = activeRowTarget.querySelector('.ct-va').value;
+    document.getElementById('swValNvan').value = activeRowTarget.querySelector('.ct-nvan').value;
+    document.getElementById('swValNva').value = activeRowTarget.querySelector('.ct-nva').value;
+    document.getElementById('swValMc').value = activeRowTarget.querySelector('.ct-mesin').value;
+
+    var modal = new bootstrap.Modal(document.getElementById('stopwatchModal'));
+    modal.show();
+  }
+
+  function switchTimerMode(mode) {
+    resetStopwatch();
+    currentTimerMode = mode;
+
+    var btnOp = document.getElementById('btnModeOp');
+    var btnMc = document.getElementById('btnModeMc');
+    var btnLap = document.getElementById('swBtnLap');
+    var helpText = document.getElementById('swHelpText');
+    var elemSelector = document.getElementById('elementSelectorContainer');
+
+    if (mode === 'op') {
+      btnOp.className = 'btn btn-primary mode-toggle-btn active';
+      btnMc.className = 'btn btn-outline-secondary mode-toggle-btn';
+      btnLap.style.display = 'inline-block';
+      elemSelector.style.display = 'block';
+      helpText.innerHTML = '*Tips: Pilih elemen (VA/NVAN/NVA) di atas, lalu START → JEDA (kalau perlu berhenti sebentar) → STOP untuk merekam durasi ke elemen itu. Elemen berikutnya otomatis terpilih. Atau pakai LAP/SPLIT untuk merekam VA, NVAN, NVA berurutan tanpa berhenti.';
+    } else {
+      btnOp.className = 'btn btn-outline-secondary mode-toggle-btn';
+      btnMc.className = 'btn text-white mode-toggle-btn active';
+      btnMc.style.backgroundColor = '#ce6cd4';
+      btnLap.style.display = 'none';
+      elemSelector.style.display = 'none';
+      helpText.innerHTML = '*Tips Mesin: Tekan START saat mesin jalan, JEDA kalau perlu berhenti sementara, lalu STOP saat siklus mesin selesai. Waktu otomatis mengisi CT MC.';
+    }
+  }
+
+  function selectElement(elem) {
+    if (swIsRunning || swIsPaused) return; // tidak boleh ganti elemen saat timer jalan/jeda
+    currentElement = elem;
+    document.getElementById('btnElemVa').className = 'btn btn-sm ' + (elem === 'va' ? 'btn-success' : 'btn-outline-success');
+    document.getElementById('btnElemNvan').className = 'btn btn-sm ' + (elem === 'nvan' ? 'btn-warning' : 'btn-outline-warning');
+    document.getElementById('btnElemNva').className = 'btn btn-sm ' + (elem === 'nva' ? 'btn-danger' : 'btn-outline-danger');
+  }
+
+  function assignElementValue(elem, value) {
+    if (elem === 'va') document.getElementById('swValVa').value = value;
+    else if (elem === 'nvan') document.getElementById('swValNvan').value = value;
+    else if (elem === 'nva') document.getElementById('swValNva').value = value;
+  }
+
+  function advanceElement() {
+    var order = ['va', 'nvan', 'nva'];
+    var idx = order.indexOf(currentElement);
+    if (idx < order.length - 1) {
+      selectElement(order[idx + 1]);
+    }
+  }
+
+  function startStopwatch() {
+    if (!swIsRunning) {
+      swStartTime = Date.now() - swElapsedTime;
+      swTimerInterval = setInterval(updateStopwatchDisplay, 10);
+      swIsRunning = true;
+      swIsPaused = false;
+      document.getElementById('swBtnStart').disabled = true;
+      document.getElementById('swBtnPause').disabled = false;
+      if (currentTimerMode === 'op') document.getElementById('swBtnLap').disabled = false;
+      document.getElementById('swBtnStop').disabled = false;
+    }
+  }
+
+  function pauseResumeStopwatch() {
+    if (swIsRunning) {
+      // JEDA
+      clearInterval(swTimerInterval);
+      swIsRunning = false;
+      swIsPaused = true;
+      document.getElementById('swBtnPause').innerText = 'LANJUT';
+      document.getElementById('swBtnLap').disabled = true;
+    } else if (swIsPaused) {
+      // LANJUT
+      swStartTime = Date.now() - swElapsedTime;
+      swTimerInterval = setInterval(updateStopwatchDisplay, 10);
+      swIsRunning = true;
+      swIsPaused = false;
+      document.getElementById('swBtnPause').innerText = 'JEDA';
+      if (currentTimerMode === 'op') document.getElementById('swBtnLap').disabled = false;
+    }
+  }
+
+  function updateStopwatchDisplay() {
+    swElapsedTime = Date.now() - swStartTime;
+    var totalSeconds = swElapsedTime / 1000;
+    var mins = Math.floor(totalSeconds / 60);
+    var secs = Math.floor(totalSeconds % 60);
+    var ms = Math.floor((swElapsedTime % 1000) / 10);
+
+    var formatted =
+      (mins < 10 ? "0" + mins : mins) + ":" +
+      (secs < 10 ? "0" + secs : secs) + "." +
+      (ms < 10 ? "0" + ms : ms);
+
+    document.getElementById('swDisplay').innerText = formatted;
+  }
+
+  function recordLapTime() {
+    if (!swIsRunning || currentTimerMode !== 'op') return;
+
+    var currentTotalSec = swElapsedTime / 1000;
+    var durationSec = (currentTotalSec - lastSplitTime).toFixed(2);
+    lastSplitTime = currentTotalSec;
+
+    assignElementValue(currentElement, durationSec);
+
+    if (currentElement === 'nva') {
+      stopStopwatch(); // elemen terakhir sudah kerekam, sekalian akhiri
+    } else {
+      advanceElement();
+    }
+  }
+
+  function stopStopwatch() {
+    if (!swIsRunning && !swIsPaused) return;
+
+    clearInterval(swTimerInterval);
+    swIsRunning = false;
+    swIsPaused = false;
+
+    var currentTotalSec = swElapsedTime / 1000;
+    var durationSec = (currentTotalSec - lastSplitTime).toFixed(2);
+
+    if (durationSec > 0) {
+      if (currentTimerMode === 'op') {
+        assignElementValue(currentElement, durationSec);
+      } else {
+        document.getElementById('swValMc').value = durationSec;
+      }
+    }
+
+    document.getElementById('swBtnStart').disabled = false;
+    document.getElementById('swBtnPause').disabled = true;
+    document.getElementById('swBtnPause').innerText = 'JEDA';
+    document.getElementById('swBtnLap').disabled = true;
+    document.getElementById('swBtnStop').disabled = true;
+
+    swElapsedTime = 0;
+    lastSplitTime = 0;
+    document.getElementById('swDisplay').innerText = "00:00.00";
+
+    if (currentTimerMode === 'op' && currentElement !== 'nva') {
+      advanceElement(); // siap ukur elemen berikutnya
+    }
+  }
+
+  function resetStopwatch() {
+    clearInterval(swTimerInterval);
+    swIsRunning = false;
+    swIsPaused = false;
+    swElapsedTime = 0;
+    lastSplitTime = 0;
+    document.getElementById('swDisplay').innerText = "00:00.00";
+    document.getElementById('swBtnStart').disabled = false;
+    document.getElementById('swBtnPause').disabled = true;
+    document.getElementById('swBtnPause').innerText = 'JEDA';
+    document.getElementById('swBtnLap').disabled = true;
+    document.getElementById('swBtnStop').disabled = true;
+    selectElement('va');
+  }
+
+  function applyStopwatchToRow() {
+    if (activeRowTarget) {
+      activeRowTarget.querySelector('.ct-va').value = document.getElementById('swValVa').value;
+      activeRowTarget.querySelector('.ct-nvan').value = document.getElementById('swValNvan').value;
+      activeRowTarget.querySelector('.ct-nva').value = document.getElementById('swValNva').value;
+      activeRowTarget.querySelector('.ct-mesin').value = document.getElementById('swValMc').value;
+    }
+    var modalEl = document.getElementById('stopwatchModal');
+    var modal = bootstrap.Modal.getInstance(modalEl);
+    if (modal) modal.hide();
+  }
+
+  /* ============================================================
+     VIDEO TIME STUDY
+     Dua mode:
+     1) REKAM LANGSUNG: aktifkan kamera di halaman ini, klik "Mulai Rekam", lalu klik
+        tombol VA / NVAN / NVA / MESIN saat proses berlangsung (klik 1x = mulai,
+        klik lagi = selesai). Begitu "Selesai Rekam" ditekan, durasi sudah terhitung
+        dan video hasil rekaman bisa direview.
+     2) DARI FILE / REVIEW: pilih video yang sudah ada, putar, lalu tandai segmen
+        dari posisi video.
+     Data segmen disimpan per baris proses (row._vdState), jadi menutup modal tidak
+     menghilangkan hasil. Video tidak di-upload; hanya angka CT yang masuk ke tabel.
+     ============================================================ */
+  var vdActiveRow = null;
+  var vdModalOpen = false;
+  var vdMode = 'rec'; // 'rec' | 'file'
+  var VD_FPS = 30;
+  var VD_TYPES = ['va', 'nvan', 'nva', 'mc'];
+  var VD_LABEL = { va: 'VA', nvan: 'NVAN', nva: 'NVA', mc: 'MESIN' };
+  var VD_COLOR = { va: '#22c55e', nvan: '#eab308', nva: '#ef4444', mc: '#ce6cd4' };
+  var VD_TEXT_ON_COLOR = { va: '#ffffff', nvan: '#000000', nva: '#ffffff', mc: '#ffffff' };
+
+  // Status rekam langsung (satu rekaman aktif pada satu waktu)
+  var vdLive = {
+    stream: null,
+    recorder: null,
+    chunks: [],
+    mime: '',
+    recording: false,
+    timerOnly: false,   // true = tanpa kamera, hanya timer + penanda
+    startPerf: 0,
+    recState: null
+  };
+
+  function vdNewState() {
+    return {
+      segments: [],
+      cycle: 1,
+      nextId: 1,
+      pending: { va: null, nvan: null, nva: null, mc: null },
+      url: null,
+      fileName: '',
+      recorded: false   // true = video berasal dari rekam langsung
+    };
+  }
+
+  function vdState() {
+    return vdActiveRow ? vdActiveRow._vdState : null;
+  }
+
+  /* ---------- Mode & tampilan ---------- */
+  function vdSetMode(mode) {
+    if (vdLive.recording) return;
+    vdMode = mode;
+    document.getElementById('vdLivePanel').style.display = (mode === 'rec') ? 'block' : 'none';
+    document.getElementById('vdFilePanel').style.display = (mode === 'file') ? 'block' : 'none';
+    document.getElementById('vdModeRec').className = 'btn ' + (mode === 'rec' ? 'btn-danger' : 'btn-outline-danger');
+    document.getElementById('vdModeFile').className = 'btn ' + (mode === 'file' ? 'btn-secondary' : 'btn-outline-secondary');
+    if (mode === 'file') {
+      vdStopCamera();
+    } else {
+      document.getElementById('vdPlayer').pause();
+    }
+    vdUpdateLiveUI();
+  }
+
+  function vdUpdateLiveUI() {
+    var hasCam = !!vdLive.stream;
+    var canStart = !vdLive.recording && (hasCam || vdLive.timerOnly);
+
+    document.getElementById('vdBtnRecStart').disabled = !canStart;
+    document.getElementById('vdBtnRecStop').disabled = !vdLive.recording;
+    document.getElementById('vdBtnCam').disabled = vdLive.recording;
+    document.getElementById('vdBtnNoVideo').disabled = vdLive.recording;
+    document.getElementById('vdBtnNative').disabled = vdLive.recording;
+    document.getElementById('vdFacing').disabled = vdLive.recording;
+    document.getElementById('vdModeRec').disabled = vdLive.recording;
+    document.getElementById('vdModeFile').disabled = vdLive.recording;
+
+    document.getElementById('vdLive').style.display = hasCam ? 'block' : 'none';
+    var ph = document.getElementById('vdLivePlaceholder');
+    ph.style.display = hasCam ? 'none' : 'block';
+    ph.innerText = vdLive.timerOnly
+      ? 'Mode timer tanpa video. Klik "Mulai Rekam" untuk menjalankan timer.'
+      : 'Kamera belum aktif.';
+
+    document.getElementById('vdRecBadge').style.display = vdLive.recording ? 'inline-block' : 'none';
+  }
+
+  /* ---------- Kamera ---------- */
+  async function vdStartCamera() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+      vdCameraFailed('Browser tidak mendukung rekam video langsung');
+      return;
+    }
+    vdStopCamera();
+    try {
+      var facing = document.getElementById('vdFacing').value;
+      vdLive.stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: false
+      });
+      document.getElementById('vdLive').srcObject = vdLive.stream;
+      vdLive.timerOnly = false;
+      document.getElementById('vdLiveMsg').innerText = 'Kamera aktif. Klik "Mulai Rekam", lalu tandai VA / NVAN / NVA / MESIN saat proses berjalan.';
+      vdUpdateLiveUI();
+    } catch (err) {
+      vdCameraFailed(err);
+    }
+  }
+
+  function vdStopCamera() {
+    if (vdLive.stream) {
+      vdLive.stream.getTracks().forEach(function(t) { t.stop(); });
+      vdLive.stream = null;
+    }
+    var lv = document.getElementById('vdLive');
+    if (lv) lv.srcObject = null;
+  }
+
+  function vdCameraFailed(err) {
+    var name = (err && err.name) ? err.name : String(err || 'tidak diketahui');
+    vdStopCamera();
+    vdLive.timerOnly = true;
+    document.getElementById('vdLiveMsg').innerText =
+      'Kamera live tidak bisa diakses (' + name + '), cek izin kamera untuk situs ini di pengaturan browser. ' +
+      'Pilihan: (1) klik "📹 Rekam pakai kamera HP" untuk merekam pakai kamera bawaan lalu tandai segmen di videonya, ' +
+      'atau (2) klik "Mulai Rekam" untuk mode timer tanpa video.';
+    vdUpdateLiveUI();
+  }
+
+  function vdUseTimerOnly() {
+    vdStopCamera();
+    vdLive.timerOnly = true;
+    document.getElementById('vdLiveMsg').innerText = 'Mode timer tanpa video. Rekam video terpisah pakai kamera HP, lalu review lewat tab "Dari File / Review".';
+    vdUpdateLiveUI();
+  }
+
+  function vdPickMime() {
+    var cands = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
+    for (var i = 0; i < cands.length; i++) {
+      if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(cands[i])) return cands[i];
+    }
+    return '';
+  }
+
+  /* ---------- Rekam langsung ---------- */
+  function vdStartRecording() {
+    var st = vdState();
+    if (!st || vdLive.recording) return;
+    if (!vdLive.stream && !vdLive.timerOnly) {
+      alert('Aktifkan kamera dulu, atau pilih "Tanpa video".');
+      return;
+    }
+    if (st.segments.length > 0 || st.url) {
+      if (!confirm('Rekaman baru akan menghapus segmen dan video sebelumnya untuk proses ini. Lanjut?')) return;
+    }
+
+    // Bersihkan data lama
+    if (st.url) URL.revokeObjectURL(st.url);
+    st.url = null;
+    st.fileName = '';
+    st.recorded = false;
+    st.segments = [];
+    st.cycle = 1;
+    st.nextId = 1;
+    VD_TYPES.forEach(function(t) { st.pending[t] = null; });
+    var pl = document.getElementById('vdPlayer');
+    pl.pause();
+    pl.removeAttribute('src');
+    pl.load();
+    document.getElementById('vdFileLabel').innerText = 'Belum ada video dipilih.';
+
+    vdLive.recState = st;
+    vdLive.chunks = [];
+
+    if (vdLive.stream) {
+      var mime = vdPickMime();
+      try {
+        vdLive.recorder = mime ? new MediaRecorder(vdLive.stream, { mimeType: mime }) : new MediaRecorder(vdLive.stream);
+      } catch (e) {
+        vdCameraFailed(e);
+        return;
+      }
+      vdLive.mime = vdLive.recorder.mimeType || mime || 'video/webm';
+      vdLive.recorder.ondataavailable = function(ev) {
+        if (ev.data && ev.data.size > 0) vdLive.chunks.push(ev.data);
+      };
+      vdLive.recorder.onstart = function() {
+        // Waktu 0 penanda = saat perekam benar-benar mulai, supaya sinkron dengan video
+        vdLive.startPerf = performance.now();
+        vdLive.recording = true;
+        vdRender();
+        vdUpdateLiveUI();
+      };
+      vdLive.recorder.onstop = vdOnRecorderStop;
+      vdLive.recorder.start(1000);
+    } else {
+      // Mode timer tanpa video
+      vdLive.startPerf = performance.now();
+      vdLive.recording = true;
+    }
+
+    document.getElementById('vdLiveMsg').innerText = 'Merekam... tekan tombol VA / NVAN / NVA / MESIN sesuai proses yang terlihat.';
+    vdRender();
+    vdUpdateLiveUI();
+  }
+
+  /* Penanda yang masih berjalan saat rekaman distop otomatis ditutup di waktu stop */
+  function vdClosePending(st, endT) {
+    VD_TYPES.forEach(function(t) {
+      var p = st.pending[t];
+      if (p !== null) {
+        st.pending[t] = null;
+        var dur = endT - p.start;
+        if (dur > 0) {
+          st.segments.push({ id: st.nextId++, cycle: p.cycle, type: t, start: p.start, end: endT, duration: dur });
+        }
+      }
+    });
+  }
+
+  function vdStopRecording() {
+    if (!vdLive.recording) return;
+    var endT = (performance.now() - vdLive.startPerf) / 1000;
+    vdLive.recording = false;
+
+    if (vdLive.recState) vdClosePending(vdLive.recState, endT);
+
+    if (vdLive.recorder && vdLive.recorder.state !== 'inactive') {
+      vdLive.recorder.stop(); // lanjut di vdOnRecorderStop
+    } else {
+      vdLive.recorder = null;
+      document.getElementById('vdLiveMsg').innerText = 'Rekaman selesai (tanpa video). Hasil sudah dihitung di panel kanan.';
+    }
+    vdRender();
+    vdUpdateLiveUI();
+  }
+
+  function vdOnRecorderStop() {
+    var st = vdLive.recState;
+    if (st && vdLive.chunks.length > 0) {
+      var blob = new Blob(vdLive.chunks, { type: vdLive.mime || 'video/webm' });
+      var ext = (vdLive.mime || '').indexOf('mp4') >= 0 ? 'mp4' : 'webm';
+      var d = new Date();
+      var stamp = d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2) + '_' +
+                  ('0' + d.getHours()).slice(-2) + ('0' + d.getMinutes()).slice(-2) + ('0' + d.getSeconds()).slice(-2);
+      st.url = URL.createObjectURL(blob);
+      st.fileName = 'rekaman_' + stamp + '.' + ext;
+      st.recorded = true;
+    }
+    vdLive.recorder = null;
+    vdLive.chunks = [];
+
+    if (st && vdModalOpen && vdActiveRow && vdActiveRow._vdState === st) {
+      if (st.url) vdLoadIntoPlayer(st);
+      document.getElementById('vdLiveMsg').innerText = 'Rekaman selesai. Hasil sudah dihitung di panel kanan, dan videonya bisa direview di tab "Dari File / Review".';
+      if (st.url) vdSetMode('file');
+    }
+    vdRender();
+    vdUpdateLiveUI();
+  }
+
+  /* ---------- Player (review & dari file) ---------- */
+  function vdLoadIntoPlayer(st) {
+    var v = document.getElementById('vdPlayer');
+    v.pause();
+    if (v.getAttribute('src') !== st.url) {
+      v.onloadedmetadata = function() {
+        // Rekaman MediaRecorder sering tidak punya info durasi; paksa browser menghitungnya supaya bisa di-seek
+        if (v.duration === Infinity) {
+          v.currentTime = 1e101;
+          v.ontimeupdate = function() {
+            v.ontimeupdate = null;
+            v.currentTime = 0;
+          };
+        }
+      };
+      v.src = st.url;
+      v.load();
+    }
+    document.getElementById('vdFileLabel').innerText = (st.recorded ? 'Hasil rekaman: ' : 'File: ') + st.fileName;
+  }
+
+  function openVideoModal(btn) {
+    if (vdLive.recording) {
+      alert('Masih ada rekaman yang sedang berjalan.');
+      return;
+    }
+    vdActiveRow = btn.closest('tr');
+    if (!vdActiveRow._vdState) vdActiveRow._vdState = vdNewState();
+    var st = vdActiveRow._vdState;
+
+    var procName = vdActiveRow.querySelector('.process-name').value || 'Proses Tanpa Nama';
+    document.getElementById('vdProcessTitle').innerText = procName;
+
+    var v = document.getElementById('vdPlayer');
+    v.pause();
+    document.getElementById('vdFileInput').value = '';
+    if (st.url) {
+      vdLoadIntoPlayer(st);
+    } else {
+      v.removeAttribute('src');
+      v.load();
+      document.getElementById('vdFileLabel').innerText = 'Belum ada video dipilih.';
+    }
+
+    vdLive.timerOnly = false;
+    document.getElementById('vdLiveMsg').innerText = 'Klik "Aktifkan Kamera" untuk preview langsung. Kalau kamera tidak bisa diakses, pakai "📹 Rekam pakai kamera HP" atau "Tanpa video".';
+
+    vdSetMode((st.url || st.segments.length > 0) ? 'file' : 'rec');
+    vdRender();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('videoModal')).show();
+  }
+
+  /* Pasang video (dari file atau dari kamera bawaan HP) ke baris proses yang aktif */
+  function vdAdoptVideoFile(file, recorded) {
+    var st = vdState();
+    if (!file || !st) return;
+
+    if (st.segments.length > 0) {
+      if (confirm('Ada segmen dari video/rekaman sebelumnya. Hapus segmen lama supaya tidak tercampur dengan video baru?')) {
+        st.segments = [];
+        st.cycle = 1;
+        VD_TYPES.forEach(function(t) { st.pending[t] = null; });
+      }
+    }
+
+    if (st.url) URL.revokeObjectURL(st.url);
+    st.url = URL.createObjectURL(file);
+    st.fileName = file.name || 'video';
+    st.recorded = !!recorded;
+
+    var v = document.getElementById('vdPlayer');
+    v.pause();
+    v.onloadedmetadata = null;
+    v.src = st.url;
+    v.load();
+    document.getElementById('vdFileLabel').innerText = (st.recorded ? 'Hasil rekaman: ' : 'File: ') + st.fileName;
+    vdRender();
+  }
+
+  function loadVideoFile(e) {
+    vdAdoptVideoFile(e.target.files[0], false);
+  }
+
+  /* Buka kamera bawaan HP. Cara ini tetap jalan di iPhone/Android walau kamera live diblokir Apps Script. */
+  function vdOpenNativeCamera() {
+    if (vdLive.recording) return;
+    var inp = document.getElementById('vdCaptureInput');
+    inp.value = '';
+    inp.click();
+  }
+
+  function loadCapturedVideo(e) {
+    var file = e.target.files[0];
+    if (!file) return; // pengguna membatalkan
+    vdAdoptVideoFile(file, true);
+    vdSetMode('file');
+  }
+
+  function setVideoSpeed(rate) {
+    document.getElementById('vdPlayer').playbackRate = parseFloat(rate);
+  }
+
+  function setVideoFps(fps) {
+    VD_FPS = parseInt(fps, 10) || 30;
+  }
+
+  function stepVideo(frames) {
+    var v = document.getElementById('vdPlayer');
+    v.pause();
+    v.currentTime = Math.max(0, v.currentTime + frames / VD_FPS);
+  }
+
+  function seekVideoBy(seconds) {
+    var v = document.getElementById('vdPlayer');
+    v.currentTime = Math.max(0, v.currentTime + seconds);
+  }
+
+  function vdDownloadVideo() {
+    var st = vdState();
+    if (!st || !st.url) return;
+    var a = document.createElement('a');
+    a.href = st.url;
+    a.download = st.fileName || 'rekaman.webm';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  // Tampilan waktu yang halus (diupdate tiap frame layar selama modal terbuka)
+  function vdTick() {
+    if (!vdModalOpen) return;
+    var v = document.getElementById('vdPlayer');
+    document.getElementById('vdTimeLabel').innerText = v.currentTime.toFixed(2);
+    if (vdLive.recording) {
+      document.getElementById('vdRecTimer').innerText = ((performance.now() - vdLive.startPerf) / 1000).toFixed(2);
+    }
+    requestAnimationFrame(vdTick);
+  }
+
+  document.getElementById('videoModal').addEventListener('shown.bs.modal', function() {
+    vdModalOpen = true;
+    vdTick();
+  });
+
+  document.getElementById('videoModal').addEventListener('hidden.bs.modal', function() {
+    vdModalOpen = false;
+    document.getElementById('vdPlayer').pause();
+    if (vdLive.recording) vdStopRecording(); // jangan kehilangan rekaman kalau modal tertutup
+    vdStopCamera();
+    vdLive.timerOnly = false;
+  });
+
+  /* ---------- Penanda segmen ---------- */
+  function changeCycle(delta) {
+    var st = vdState();
+    if (!st) return;
+    st.cycle = Math.max(1, st.cycle + delta);
+    vdRender();
+  }
+
+  // Waktu acuan penanda: waktu rekaman (mode rekam) atau posisi video (mode file)
+  function vdNow() {
+    if (vdMode === 'rec' && vdLive.recording) {
+      return (performance.now() - vdLive.startPerf) / 1000;
+    }
+    return document.getElementById('vdPlayer').currentTime;
+  }
+
+  /* Klik pertama = MULAI, klik kedua = SELESAI (catat segmen) */
+  function toggleSegment(type) {
+    var st = vdState();
+    if (!st) return;
+
+    if (vdMode === 'rec') {
+      if (!vdLive.recording) {
+        alert('Tekan "Mulai Rekam" dulu, baru tandai segmen.');
+        return;
+      }
+    } else if (!st.url) {
+      alert('Pilih file video dulu.');
+      return;
+    }
+
+    var now = vdNow();
+
+    if (st.pending[type] === null) {
+      st.pending[type] = { start: now, cycle: st.cycle };
+    } else {
+      var p = st.pending[type];
+      st.pending[type] = null;
+      var dur = now - p.start;
+      if (dur <= 0) {
+        alert('Posisi SELESAI harus setelah posisi MULAI. Segmen ' + VD_LABEL[type] + ' dibatalkan.');
+      } else {
+        st.segments.push({
+          id: st.nextId++,
+          cycle: p.cycle,
+          type: type,
+          start: p.start,
+          end: now,
+          duration: dur
         });
-        document.getElementById('layar').srcObject = aliran;
-        status.textContent = 'Kamera jalan!';
-      } catch (error) {
-        status.textContent = 'Gagal: ' + error.name;
       }
     }
-    async function tesKoneksi() {
-      const url = document.getElementById('alamat').value.trim();
-      const hasil = document.getElementById('hasil');
-      hasil.textContent = 'Menghubungi...';
-      try {
-        const respon = await fetch(url + '?aksi=ping');
-        const data = await respon.json();
-        hasil.textContent = data.pesan;
-      } catch (error) {
-        hasil.textContent = 'Gagal: ' + error.message;
-      }
+    vdRender();
+  }
+
+  function cancelPendingSegments() {
+    var st = vdState();
+    if (!st) return;
+    VD_TYPES.forEach(function(t) { st.pending[t] = null; });
+    vdRender();
+  }
+
+  function resetVideoSegments() {
+    var st = vdState();
+    if (!st) return;
+    if (vdLive.recording) {
+      alert('Selesaikan rekaman dulu sebelum mereset.');
+      return;
     }
-        async function cekKode() {
-      const url = document.getElementById('alamat').value.trim();
-      const hasil = document.getElementById('hasilKode');
-      hasil.textContent = 'Memeriksa...';
-      try {
-        const respon = await fetch(url, {
-          method: 'POST',
-          body: JSON.stringify({ kode: document.getElementById('kode').value })
+    if (!confirm('Hapus semua segmen yang sudah direkam untuk proses ini?')) return;
+    st.segments = [];
+    st.cycle = 1;
+    VD_TYPES.forEach(function(t) { st.pending[t] = null; });
+    vdRender();
+  }
+
+  function deleteSegment(id) {
+    var st = vdState();
+    if (!st) return;
+    st.segments = st.segments.filter(function(s) { return s.id !== id; });
+    vdRender();
+  }
+
+  function seekToSegment(id) {
+    var st = vdState();
+    if (!st || !st.url) return;
+    var seg = st.segments.filter(function(s) { return s.id === id; })[0];
+    if (!seg) return;
+    if (vdMode !== 'file') vdSetMode('file');
+    var v = document.getElementById('vdPlayer');
+    v.pause();
+    v.currentTime = seg.start;
+  }
+
+  /* Rata-rata per jenis = rata-rata dari total durasi tiap siklus.
+     Kalau dalam satu siklus ada beberapa segmen jenis yang sama, durasinya dijumlah dulu. */
+  function vdComputeSummary() {
+    var st = vdState();
+    var out = {};
+    VD_TYPES.forEach(function(t) {
+      var perCycle = {};
+      if (st) {
+        st.segments.forEach(function(s) {
+          if (s.type === t) perCycle[s.cycle] = (perCycle[s.cycle] || 0) + s.duration;
         });
-        const data = await respon.json();
-        hasil.textContent = data.pesan;
-      } catch (error) {
-        hasil.textContent = 'Gagal: ' + error.message;
+      }
+      var keys = Object.keys(perCycle);
+      var sum = 0;
+      keys.forEach(function(k) { sum += perCycle[k]; });
+      out[t] = { avg: keys.length ? (sum / keys.length) : null, n: keys.length };
+    });
+    return out;
+  }
+
+  function vdRender() {
+    var st = vdState();
+    if (!st) return;
+
+    // Tombol jenis (idle = outline, sedang mencatat = terisi + berkedip)
+    VD_TYPES.forEach(function(t) {
+      var btn = document.getElementById('vdBtn_' + t);
+      var c = VD_COLOR[t];
+      if (st.pending[t] !== null) {
+        btn.innerText = '⏹ Selesai ' + VD_LABEL[t] + ' (mulai ' + st.pending[t].start.toFixed(2) + ' s)';
+        btn.style.backgroundColor = c;
+        btn.style.color = VD_TEXT_ON_COLOR[t];
+        btn.style.borderColor = c;
+        btn.classList.add('recording');
+      } else {
+        btn.innerText = '▶ Mulai ' + VD_LABEL[t];
+        btn.style.backgroundColor = '#ffffff';
+        btn.style.color = (t === 'nvan') ? '#a16207' : c;
+        btn.style.borderColor = c;
+        btn.classList.remove('recording');
+      }
+    });
+
+    document.getElementById('vdCycleLabel').innerText = st.cycle;
+    document.getElementById('vdBtnSave').style.display = (st.url && st.recorded) ? 'inline-block' : 'none';
+
+    // Daftar segmen (urut siklus lalu waktu mulai)
+    var tbody = document.getElementById('vdSegBody');
+    if (st.segments.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" class="text-muted py-3">Belum ada segmen.</td></tr>';
+    } else {
+      var sorted = st.segments.slice().sort(function(a, b) {
+        return (a.cycle - b.cycle) || (a.start - b.start);
+      });
+      tbody.innerHTML = '';
+      sorted.forEach(function(s) {
+        var tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td>' + s.cycle + '</td>' +
+          '<td><span class="badge" style="background:' + VD_COLOR[s.type] + '; color:' + VD_TEXT_ON_COLOR[s.type] + ';">' + VD_LABEL[s.type] + '</span></td>' +
+          '<td>' + s.start.toFixed(2) + '</td>' +
+          '<td>' + s.end.toFixed(2) + '</td>' +
+          '<td class="fw-bold">' + s.duration.toFixed(2) + '</td>' +
+          '<td>' +
+            '<button type="button" class="btn btn-sm btn-link p-0 me-2" title="Lompat ke segmen di video" onclick="seekToSegment(' + s.id + ')">▶</button>' +
+            '<button type="button" class="btn btn-sm btn-link text-danger p-0" title="Hapus segmen" onclick="deleteSegment(' + s.id + ')">✕</button>' +
+          '</td>';
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Ringkasan rata-rata
+    var sum = vdComputeSummary();
+    var sbody = document.getElementById('vdSummaryBody');
+    sbody.innerHTML = '';
+    VD_TYPES.forEach(function(t) {
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td><span class="badge" style="background:' + VD_COLOR[t] + '; color:' + VD_TEXT_ON_COLOR[t] + ';">' + VD_LABEL[t] + '</span></td>' +
+        '<td class="fw-bold">' + (sum[t].avg === null ? '-' : sum[t].avg.toFixed(2)) + '</td>' +
+        '<td>' + sum[t].n + '</td>';
+      sbody.appendChild(tr);
+    });
+  }
+
+  /* Isi kolom CT di baris proses. Hanya jenis yang punya data yang ditimpa,
+     jenis lain dibiarkan seperti semula. */
+  function applyVideoToRow() {
+    var st = vdState();
+    if (!st || !vdActiveRow) return;
+
+    if (vdLive.recording) {
+      alert('Rekaman masih berjalan. Tekan "Selesai Rekam" dulu.');
+      return;
+    }
+
+    var openOnes = VD_TYPES.filter(function(t) { return st.pending[t] !== null; });
+    if (openOnes.length > 0) {
+      var names = openOnes.map(function(t) { return VD_LABEL[t]; }).join(', ');
+      if (!confirm('Masih ada penanda yang belum diselesaikan (' + names + '). Penanda itu tidak ikut dihitung. Lanjut?')) return;
+    }
+
+    var sum = vdComputeSummary();
+    var map = { va: '.ct-va', nvan: '.ct-nvan', nva: '.ct-nva', mc: '.ct-mesin' };
+    var filled = 0;
+
+    VD_TYPES.forEach(function(t) {
+      if (sum[t].avg !== null) {
+        vdActiveRow.querySelector(map[t]).value = sum[t].avg.toFixed(2);
+        filled++;
+      }
+    });
+
+    if (filled === 0) {
+      alert('Belum ada segmen yang direkam.');
+      return;
+    }
+
+    var modal = bootstrap.Modal.getInstance(document.getElementById('videoModal'));
+    if (modal) modal.hide();
+  }
+
+  /* --- SUBMIT PROCESS DATA --- */
+  function handleFormSubmit(e) {
+    e.preventDefault();
+    var btnSubmit = document.getElementById('btnSubmit');
+    btnSubmit.disabled = true;
+    btnSubmit.innerText = "Memproses & Menyimpan...";
+
+    var processes = [];
+    var rows = document.querySelectorAll('#processTableBody tr');
+    rows.forEach(function(r) {
+      processes.push({
+        namaProses: r.querySelector('.process-name').value,
+        ctVa: r.querySelector('.ct-va').value,
+        ctNvan: r.querySelector('.ct-nvan').value,
+        ctNva: r.querySelector('.ct-nva').value,
+        ctMesin: r.querySelector('.ct-mesin').value
+      });
+    });
+
+    var payload = {
+      namaPengirim: document.getElementById('namaPengirim').value,
+      lineArea: document.getElementById('lineArea').value,
+      gedung: document.getElementById('gedung').value,
+      modelArtikel: document.getElementById('modelArtikel').value,
+      tglPengambilan: document.getElementById('tglPengambilan').value,
+      targetJam: document.getElementById('targetJam').value,
+      processes: processes
+    };
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btnSubmit.disabled = false;
+        btnSubmit.innerText = "Proses & Simpan Data";
+        if (res.success) {
+          currentAnalysisData = { formData: payload, resultData: res.data };
+          displayResults(res.data, '');
+        } else {
+          alert("Error: " + res.message);
+        }
+      })
+      .withFailureHandler(function(err) {
+        btnSubmit.disabled = false;
+        btnSubmit.innerText = "Proses & Simpan Data";
+        alert("Gagal memproses data: " + err);
+      })
+      .processAndSaveData(payload);
+  }
+
+  /*
+    displayResults sekarang menerima parameter kedua "target":
+    - '' (string kosong)  -> render ke panel "Analisis Baru" (id: resId, yamazumiCanvas, dst)
+    - 'Hist'               -> render ke panel detail History (id: resIdHist, yamazumiCanvasHist, dst)
+    Dengan begini satu fungsi dipakai untuk dua tempat, tidak perlu duplikat logic.
+  */
+  function displayResults(data, target) {
+    target = target || '';
+
+    if (target === '') {
+      document.getElementById('resultContainer').style.display = 'block';
+    }
+
+    document.getElementById('resId' + target).innerText = data.idBalancing;
+    document.getElementById('resTaktTime' + target).innerText = data.taktTime + " s";
+    document.getElementById('resMPIdeal' + target).innerText = data.totalMPIdeal;
+    document.getElementById('resPPH' + target).innerText = data.pph;
+    document.getElementById('resEfisiensi' + target).innerText = data.efisiensiLine + "%";
+
+    var tbody = document.getElementById('analysisDetailTableBody' + target);
+    tbody.innerHTML = '';
+
+    data.detailedResults.forEach(function(item, idx) {
+      var tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${idx + 1}</td>
+        <td class="text-start fw-semibold">${aman(item.namaProses)}</td>
+        <td class="col-ct-va">${item.ctVa}</td>
+        <td class="col-ct-nvan">${item.ctNvan}</td>
+        <td class="col-ct-nva">${item.ctNva}</td>
+        <td class="fw-bold">${item.totalCtManpower}</td>
+        <td class="col-ct-mc">${item.ctMesin}</td>
+        <td>${item.outJamMp}</td>
+        <td>${item.outJamMc}</td>
+        <td class="fw-bold text-success">${item.idealMp}</td>
+        <td class="fw-bold text-info">${item.idealMc}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    renderYamazumiChart(data, target);
+
+    if (target === '') {
+      document.getElementById('resultContainer').scrollIntoView({ behavior: 'smooth' });
+    }
+  }
+
+  /* --- RENDER YAMAZUMI CHART (STACKED BY CT VA, NVAN, NVA) --- */
+  /* Parameter "target" sama seperti displayResults: '' untuk canvas utama, 'Hist' untuk canvas history */
+  function renderYamazumiChart(data, target) {
+    target = target || '';
+    var canvasId = 'yamazumiCanvas' + target;
+    var ctx = document.getElementById(canvasId).getContext('2d');
+
+    if (target === 'Hist') {
+      if (yamazumiChartInstanceHist) {
+        yamazumiChartInstanceHist.destroy();
+      }
+    } else {
+      if (yamazumiChartInstance) {
+        yamazumiChartInstance.destroy();
       }
     }
-  </script>
+
+    var labels = data.detailedResults.map(r => r.namaProses);
+    // Mengalikan komponen CT dengan 1.15 agar grafik batang merefleksikan total CT +15%
+    var vaData = data.detailedResults.map(r => (parseFloat(r.ctVa) * 1.15).toFixed(2));
+    var nvanData = data.detailedResults.map(r => (parseFloat(r.ctNvan) * 1.15).toFixed(2));
+    var nvaData = data.detailedResults.map(r => (parseFloat(r.ctNva) * 1.15).toFixed(2));
+    var taktTimeVal = parseFloat(data.taktTime);
+
+    var newChart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [
+          { label: 'CT VA', data: vaData, backgroundColor: '#22c55e' },
+          { label: 'CT NVAN', data: nvanData, backgroundColor: '#eab308' },
+          { label: 'CT NVA', data: nvaData, backgroundColor: '#ef4444' }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: { stacked: true },
+          y: {
+            stacked: true,
+            title: { display: true, text: 'Detik (s)' }
+          }
+        },
+        plugins: {
+          tooltip: { mode: 'index', intersect: false },
+          annotation: {
+            annotations: {
+              taktLine: {
+                type: 'line',
+                yMin: taktTimeVal,
+                yMax: taktTimeVal,
+                borderColor: '#ef4444',
+                borderWidth: 2,
+                borderDash: [5, 5],
+                label: {
+                  display: true,
+                  content: 'Takt Time (' + taktTimeVal + ' s)',
+                  position: 'end',
+                  backgroundColor: 'rgba(239, 68, 68, 0.8)'
+                }
+              }
+            }
+          }
+        }
+      }
+    });
+
+    if (target === 'Hist') {
+      yamazumiChartInstanceHist = newChart;
+    } else {
+      yamazumiChartInstance = newChart;
+    }
+  }
+
+  /* --- HISTORY DATA & EXPORT --- */
+  function fetchHistoryData() {
+    var query = document.getElementById('historySearchInput').value;
+    var tbody = document.getElementById('historyTableBody');
+    tbody.innerHTML = '<tr><td colspan="11" class="text-center text-muted py-4">Mengambil data riwayat...</td></tr>';
+
+    // Setiap kali cari ulang, sembunyikan detail yang sedang terbuka
+    closeHistoryDetail();
+
+    google.script.run
+      .withSuccessHandler(function(historyList) {
+        if (!historyList || historyList.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="11" class="text-center text-muted py-4">Tidak ada data ditemukan.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = '';
+        historyList.forEach(function(item) {
+          var tr = document.createElement('tr');
+          tr.className = 'history-row-clickable';
+          tr.setAttribute('data-id', item.idBalancing);
+          tr.title = 'Klik untuk lihat detail analisis lengkap';
+          tr.innerHTML = `
+            <td class="fw-bold text-primary">${item.idBalancing}</td>
+            <td class="small">${aman(item.timestamp)}</td>
+            <td>${aman(item.pengirim)}</td>
+            <td>${aman(item.lineArea)}</td>
+            <td>${aman(item.gedung)}</td>
+            <td>${aman(item.modelArtikel)}</td>
+            <td>${item.targetJam}</td>
+            <td>${item.taktTime} s</td>
+            <td class="fw-bold text-success">${item.totalMPIdeal}</td>
+            <td class="fw-bold">${item.pph}</td>
+            <td class="fw-bold text-danger">${item.efisiensiLine}%</td>
+          `;
+          tr.addEventListener('click', function() {
+            loadHistoryDetail(item.idBalancing, tr);
+          });
+          tbody.appendChild(tr);
+        });
+      })
+      .withFailureHandler(function(err) {
+        tbody.innerHTML = `<tr><td colspan="11" class="text-center text-danger py-4">Error: ${err}</td></tr>`;
+      })
+      .getHistoryData(query);
+  }
+
+  /* Ambil detail lengkap satu ID Balancing dari backend lalu render ulang Yamazumi + tabel */
+  function loadHistoryDetail(idBalancing, rowEl) {
+    // Highlight baris yang sedang aktif
+    document.querySelectorAll('#historyTableBody tr').forEach(function(r) {
+      r.classList.remove('history-row-active');
+    });
+    if (rowEl) rowEl.classList.add('history-row-active');
+
+    activeHistoryId = idBalancing;
+
+    document.getElementById('historyDetailContainer').style.display = 'block';
+    document.getElementById('historyDetailContent').style.display = 'none';
+    document.getElementById('historyDetailLoading').style.display = 'block';
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        document.getElementById('historyDetailLoading').style.display = 'none';
+
+        if (!res || res.status !== 'success') {
+          document.getElementById('historyDetailContainer').innerHTML =
+            '<div class="alert alert-danger">Gagal memuat detail: ' + (res && res.message ? res.message : 'data tidak ditemukan') + '</div>';
+          return;
+        }
+
+        document.getElementById('historyDetailContent').style.display = 'block';
+        document.getElementById('histDetailIdLabel').innerText = '(' + res.data.idBalancing + ')';
+        displayResults(res.data, 'Hist');
+
+        document.getElementById('historyDetailContainer').scrollIntoView({ behavior: 'smooth' });
+      })
+      .withFailureHandler(function(err) {
+        document.getElementById('historyDetailLoading').style.display = 'none';
+        document.getElementById('historyDetailContainer').innerHTML =
+          '<div class="alert alert-danger">Error: ' + err + '</div>';
+      })
+      .getDetailById(idBalancing);
+  }
+
+  function closeHistoryDetail() {
+    activeHistoryId = null;
+    document.getElementById('historyDetailContainer').style.display = 'none';
+    document.querySelectorAll('#historyTableBody tr').forEach(function(r) {
+      r.classList.remove('history-row-active');
+    });
+  }
+
+  function handleHistoryKeyPress(e) {
+    if (e.key === 'Enter') fetchHistoryData();
+  }
+
+  function exportToPDF() { window.print(); }
+
+  function exportToExcel() {
+    if (!currentAnalysisData) {
+      alert("Tidak ada data analisis aktif untuk diexport!");
+      return;
+    }
+
+    var wb = XLSX.utils.book_new();
+    var metaData = [
+      ["ID Balancing", currentAnalysisData.resultData.idBalancing],
+      ["Nama Pengirim", currentAnalysisData.formData.namaPengirim],
+      ["Line / Area", currentAnalysisData.formData.lineArea],
+      ["Gedung", currentAnalysisData.formData.gedung],
+      ["Model / Artikel", currentAnalysisData.formData.modelArtikel],
+      ["Tanggal Pengambilan", currentAnalysisData.formData.tglPengambilan],
+      ["Target / Jam (Pairs)", currentAnalysisData.formData.targetJam],
+      ["Takt Time (detik)", currentAnalysisData.resultData.taktTime],
+      ["Total Ideal MP", currentAnalysisData.resultData.totalMPIdeal],
+      ["PPH", currentAnalysisData.resultData.pph],
+      ["Efisiensi Line (%)", currentAnalysisData.resultData.efisiensiLine],
+      ["Created by", "Andri Reynaldi_CI-IE Dept 2026"],
+      []
+    ];
+
+    var tableHead = [["No", "Nama Proses", "CT VA (s)", "CT NVAN (s)", "CT NVA (s)", "TOTAL CT MANPOWER +15%", "CT MESIN +15%", "Out/Jam MP", "Out/Jam MC", "Ideal MP", "Ideal MC"]];
+
+    var tableRows = currentAnalysisData.resultData.detailedResults.map((r, i) => [
+      i + 1, r.namaProses, r.ctVa, r.ctNvan, r.ctNva, r.totalCtManpower, r.ctMesin, r.outJamMp, r.outJamMc, r.idealMp, r.idealMc
+    ]);
+
+    var wsData = metaData.concat(tableHead).concat(tableRows);
+    var ws = XLSX.utils.aoa_to_sheet(wsData);
+
+    XLSX.utils.book_append_sheet(wb, ws, "Analisis Line Balancing");
+    XLSX.writeFile(wb, `Line_Balancing_${currentAnalysisData.resultData.idBalancing}.xlsx`);
+  }
+
+  /* --- DATABASE TIME STUDY --- */
+
+  /* Isi dropdown Model/Artikel & Nama Proses dari nilai unik yang sudah ada di Index_Proses.
+     Dipanggil setiap tab "Database Time Study" dibuka. */
+  function loadFilterOptions() {
+    google.script.run
+      .withSuccessHandler(function(opts) {
+        var selModel = document.getElementById('dtModelArtikel');
+        var selProses = document.getElementById('dtNamaProses');
+        var currentModel = selModel.value;
+        var currentProses = selProses.value;
+
+        selModel.innerHTML = '<option value="">Semua Model/Artikel</option>';
+        (opts.modelArtikel || []).forEach(function(m) {
+          selModel.innerHTML += `<option value="${aman(m)}">${aman(m)}</option>`;
+        });
+        selModel.value = currentModel;
+
+        selProses.innerHTML = '<option value="">Semua Nama Proses</option>';
+        (opts.namaProses || []).forEach(function(p) {
+          selProses.innerHTML += `<option value="${aman(p)}">${aman(p)}</option>`;
+        });
+        selProses.value = currentProses;
+      })
+      .withFailureHandler(function(err) {
+        console.error("Gagal memuat opsi filter: " + err);
+      })
+      .getFilterOptions();
+  }
+
+  /* Dipanggil saat tombol "Cari Data" di tab Database Time Study diklik */
+  function fetchTimeStudyDatabase() {
+    var filters = {
+      modelArtikel: document.getElementById('dtModelArtikel').value,
+      namaProses: document.getElementById('dtNamaProses').value,
+      tanggal: document.getElementById('dtTanggal').value
+    };
+
+    var tbody = document.getElementById('databaseTableBody');
+    tbody.innerHTML = '<tr><td colspan="13" class="text-center text-muted py-4">Mengambil data...</td></tr>';
+
+    google.script.run
+      .withSuccessHandler(function(results) {
+        renderDatabaseResults(results);
+      })
+      .withFailureHandler(function(err) {
+        tbody.innerHTML = `<tr><td colspan="13" class="text-center text-danger py-4">Error: ${err}</td></tr>`;
+      })
+      .getTimeStudyDatabase(filters);
+  }
+
+  function renderDatabaseResults(results) {
+    currentDatabaseResults = results;
+    var tbody = document.getElementById('databaseTableBody');
+    tbody.innerHTML = '';
+
+    if (!results || results.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="13" class="text-center text-muted py-4">Tidak ada data ditemukan.</td></tr>';
+      document.getElementById('dtTotalProses').innerText = '0';
+      document.getElementById('dtRataNva').innerText = '0.00 s';
+      document.getElementById('dtTerbaru').innerText = '-';
+      renderTrendChart([]);
+      return;
+    }
+
+    var totalNva = 0;
+    var maxTanggal = results[0].tanggal;
+
+    results.forEach(function(item, idx) {
+      totalNva += parseFloat(item.ctNva) || 0;
+      if (item.tanggal > maxTanggal) maxTanggal = item.tanggal;
+
+      var tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${idx + 1}</td>
+        <td>${aman(item.tanggal)}</td>
+        <td>${aman(item.lineArea)}</td>
+        <td>${aman(item.modelArtikel)}</td>
+        <td class="text-start fw-semibold">${aman(item.namaProses)}</td>
+        <td class="col-ct-va">${item.ctVa}</td>
+        <td class="col-ct-nvan">${item.ctNvan}</td>
+        <td class="col-ct-nva">${item.ctNva}</td>
+        <td class="fw-bold">${item.totalCtMp}</td>
+        <td class="col-ct-mc">${item.ctMesin}</td>
+        <td class="fw-bold text-success">${item.idealMp}</td>
+        <td class="fw-bold text-info">${item.idealMc}</td>
+        <td>${aman(item.pengirim)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    document.getElementById('dtTotalProses').innerText = results.length;
+    document.getElementById('dtRataNva').innerText = (totalNva / results.length).toFixed(2) + ' s';
+    document.getElementById('dtTerbaru').innerText = maxTanggal;
+
+    renderTrendChart(results);
+  }
+
+  /* Grafik tren Total CT Manpower dari hasil pencarian, diurutkan per tanggal ascending
+     supaya terbaca kiri (lama) -> kanan (baru). Paling bermakna saat filter Nama Proses diisi. */
+  function renderTrendChart(results) {
+    var ctx = document.getElementById('dtTrendChart').getContext('2d');
+    if (dtTrendChartInstance) {
+      dtTrendChartInstance.destroy();
+    }
+
+    var sorted = results.slice().sort(function(a, b) {
+      return a.tanggal.localeCompare(b.tanggal);
+    });
+    var labels = sorted.map(r => r.tanggal);
+    var data = sorted.map(r => parseFloat(r.totalCtMp) || 0);
+
+    dtTrendChartInstance = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Total CT Manpower (s)',
+          data: data,
+          borderColor: '#0d6efd',
+          backgroundColor: 'transparent',
+          tension: 0.3,
+          pointRadius: 4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { title: { display: true, text: 'Detik' } }
+        }
+      }
+    });
+  }
+
+  function exportDatabaseToPDF() { window.print(); }
+</script>
 </body>
 </html>
